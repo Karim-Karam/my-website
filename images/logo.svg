@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 95 620 665" role="img" aria-label="KK logo">
+  <defs>
+    <g id="k">
+      <path d="M122 105H200V168H186V312L318 168H315V105H400V190L250 340L400 437V635C370 630 340 610 315 580V515H337V455L215 378L235 405V503C170 440 122 380 122 300Z"/>
+    </g>
+  </defs>
+  <use href="#k" fill="#FF6600"/>
+  <use href="#k" fill="#A3A3A3" transform="translate(311 115)"/>
+</svg>

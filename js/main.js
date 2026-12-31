@@ -152,7 +152,6 @@ const projectsGrid = document.getElementById("projects-grid");
 const filterButtonsContainer = document.getElementById("filter-buttons");
 const modal = document.getElementById("project-modal");
 const modalContent = document.getElementById("modal-content");
-const modalCloseBtn = document.getElementById("modal-close-btn");
 let modalGallery = [];
 let modalGalleryIndex = 0;
 
@@ -166,87 +165,42 @@ function displayProjects(filter = "All") {
       : projectsData.filter((p) => p.technologies.includes(filter));
 
   if (filteredProjects.length === 0) {
-    projectsGrid.innerHTML = `<p class="text-gray-400 text-center md:col-span-2 lg:col-span-3">No projects found for this technology.</p>`;
+    projectsGrid.innerHTML = `<p class="text-white/50 text-center md:col-span-2">No projects found for this technology.</p>`;
     return;
   }
 
   filteredProjects.forEach((project) => {
     const card = document.createElement("div");
-    card.className =
-      "project-card bg-gray-800/60 backdrop-blur-md border border-gray-700/50 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.5)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.7)] hover:border-gray-600 overflow-hidden flex flex-col transform hover:-translate-y-2 transition-all duration-500 cursor-pointer group";
+    card.className = "project-card group cursor-pointer";
     const isMobileApp = Boolean(project.isMobileApp);
 
-    // Create tech icons HTML
-    const techIconsHtml = project.technologies
-      .map((tech) => {
-        // 1. Get the identifier from your map. Default to 'js' if not found.
-        const iconIdentifier = techIcons[tech] || "js";
-
-        // 2. Check if it's a file path or a skillicons slug
-        const isFilePath = iconIdentifier.includes("."); // e.g., 'gsap.svg'
-
-        // 3. Determine the final src URL
-        const src = isFilePath
-          ? iconIdentifier // Use the path directly (e.g., "gsap.svg")
-          : `https://skillicons.dev/icons?i=${iconIdentifier}`; // Build the skillicons URL
-
-        // 4. Return the HTML template ONCE
-        return `
-        <div class="relative group/icon">
-            <img src="${src}" 
-                 alt="${tech}" 
-                 class="w-6 h-6 transition-transform hover:scale-120"
-                 title="${tech}">
-        </div>
-    `;
-      })
+    const tagsHtml = project.technologies
+      .slice(0, 3)
+      .map((tech) => `<span class="tag-pill">${tech}</span>`)
       .join("");
 
-    const projectMediaHtml = `
-      <div class="project-media flex-1 bg-gray-900 overflow-hidden relative group/media">
-          <img src="${project.image}" alt="${project.title}" class="w-full h-full object-cover object-top transition-transform duration-1000 group-[&:hover]/media:scale-110 opacity-90 group-[&:hover]/media:opacity-100">
-
-          <div class="absolute top-4 left-4 flex items-center justify-center bg-white/10 backdrop-blur-md border border-white/10 text-white text-[10px] uppercase font-bold tracking-wider px-3 py-1.5 rounded-full shadow-lg z-20">
-              <i class="fas ${isMobileApp ? "fa-mobile-alt" : "fa-desktop"} mr-1.5 text-[11px] ${isMobileApp ? "text-blue-400" : "text-purple-400"}"></i> ${isMobileApp ? "App" : "Web"}
-          </div>
-
-          ${
-            isMobileApp
-              ? `
-          <div class="absolute bottom-4 left-4 flex items-center justify-center gap-1.5 bg-black/60 backdrop-blur-md text-gray-200 text-[10px] uppercase font-bold tracking-wider px-3 py-1.5 rounded-full shadow-lg z-20 border border-gray-700/50">
-            <img src="https://cdn.simpleicons.org/expo/ffffff" alt="Expo" class="w-3 h-3 rounded-sm opacity-80" />
-            Expo
-          </div>
-        
-          `
-              : ""
-          }
-
-          <div class="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent opacity-60 group-[&:hover]/media:opacity-90 transition-opacity duration-500 z-10"></div>
-
-          <div class="absolute inset-0 flex items-center justify-center z-20">
-              <div class="opacity-0 group-[&:hover]/media:opacity-100 transition-all duration-500 transform translate-y-6 group-[&:hover]/media:translate-y-0">
-                  <span class="text-white text-sm font-semibold ${isMobileApp ? "bg-blue-600 hover:bg-blue-500 shadow-[0_0_20px_rgba(37,99,235,0.4)]" : "bg-purple-600/90 hover:bg-purple-500 backdrop-blur-sm shadow-[0_0_20px_rgba(147,51,234,0.4)]"} px-6 py-3 rounded-full flex items-center gap-2 transition-all">
-                      <i class="fas ${isMobileApp ? "fa-play" : "fa-eye"} text-xs"></i>
-                      ${isMobileApp ? "View Flow" : "View Project"}
-                  </span>
-              </div>
-          </div>
-      </div>
-    `;
+    const linkIcons = [
+      project.liveLink ? "fa-arrow-up-right-from-square" : "",
+      project.repoLink && project.repoLink !== "#" ? "fa-code" : "",
+    ]
+      .filter(Boolean)
+      .map((icon) => `<i class="fas ${icon}"></i>`)
+      .join("");
 
     card.innerHTML = `
-            ${projectMediaHtml}
-        <div class="project-card-content flex flex-col flex-grow bg-gradient-to-b from-gray-800/40 to-gray-800/80">
-                <h3 class="text-lg font-bold mb-1.5 text-gray-100 group-hover:text-blue-400 transition-colors duration-300">${project.title}</h3>
-                <p class="text-gray-400 text-sm mb-3 line-clamp-2">${project.description}</p>
-                <div class="mt-auto pt-3 border-t border-gray-700/50">
-                    <div class="flex gap-2 flex-wrap">
-                        ${techIconsHtml}
-                    </div>
-                </div>
-            </div>
-        `;
+      <div class="project-media">
+        <img src="${project.image}" alt="${project.title}" loading="lazy">
+      </div>
+      <div class="mt-6 flex items-baseline justify-between gap-4">
+        <h3 class="font-display text-3xl font-medium transition-colors group-hover:text-brand">${project.title}</h3>
+        <span class="font-display text-base">${isMobileApp ? "App" : "Web"}</span>
+      </div>
+      <p class="mt-3 line-clamp-2 text-lg font-light leading-snug text-white/50">${project.description}</p>
+      <div class="mt-5 flex items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">${tagsHtml}</div>
+        <div class="flex gap-3 text-xl text-white/70">${linkIcons}</div>
+      </div>
+    `;
 
     card.addEventListener("click", () => openModal(project));
     projectsGrid.appendChild(card);
@@ -263,8 +217,7 @@ function displayFilterButtons() {
 
   allTechs.forEach((tech) => {
     const button = document.createElement("button");
-    button.className =
-      "filter-btn relative px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border border-gray-700/50 bg-gray-800/40 text-gray-400 hover:text-white hover:border-gray-500 hover:bg-gray-700/60 backdrop-blur-md";
+    button.className = "filter-btn";
     button.textContent = tech;
     if (tech === "All") {
       button.classList.add("active");
@@ -306,7 +259,7 @@ function setModalGalleryImage(index) {
     if (buttonIndex === modalGalleryIndex) {
       button.classList.add(
         "ring-2",
-        "ring-blue-500",
+        "ring-orange-500",
         "opacity-100",
         "scale-105",
         "z-10",
@@ -315,7 +268,7 @@ function setModalGalleryImage(index) {
     } else {
       button.classList.remove(
         "ring-2",
-        "ring-blue-500",
+        "ring-orange-500",
         "opacity-100",
         "scale-105",
         "z-10",
@@ -346,7 +299,7 @@ function openModal(project) {
                     ${project.gallery
                       .map(
                         (img, index) => `
-                        <button type="button" data-gallery-index="${index}" class="w-14 h-14 rounded-lg border border-gray-600 overflow-hidden transition-all duration-200 ${img === project.image ? "ring-2 ring-blue-500 opacity-100" : "opacity-70"}">
+                        <button type="button" data-gallery-index="${index}" class="w-14 h-14 rounded-lg border border-gray-600 overflow-hidden transition-all duration-200 ${img === project.image ? "ring-2 ring-orange-500 opacity-100" : "opacity-70"}">
                             <img src="${img}" alt="${project.title} screenshot ${index + 1}" class="w-full h-full object-cover">
                         </button>
                     `,
@@ -360,29 +313,29 @@ function openModal(project) {
   }
 
   const mediaContainerClass = isMobileGallery
-    ? "w-full h-[62vh] sm:h-[66vh] lg:h-[70vh] max-h-[760px] bg-black rounded-t-xl overflow-hidden"
-    : "w-full aspect-video bg-black rounded-t-xl overflow-hidden";
+    ? "w-full h-[62vh] sm:h-[66vh] lg:h-[70vh] max-h-[760px] bg-black rounded-t-3xl overflow-hidden"
+    : "w-full aspect-video bg-black rounded-t-3xl overflow-hidden";
 
   modalContent.classList.remove("max-w-4xl", "max-w-5xl");
   modalContent.classList.add(isMobileGallery ? "max-w-5xl" : "max-w-4xl");
 
   const liveLinkButton = project.liveLink
-    ? `<a href="${project.liveLink}" target="_blank" class="text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center"><i class="fas fa-external-link-alt mr-2"></i>Live Demo</a>`
+    ? `<a href="${project.liveLink}" target="_blank" class="text-white bg-brand hover:brightness-110 transition-colors duration-300 font-medium rounded-xl text-sm px-5 py-2.5 text-center inline-flex items-center justify-center"><i class="fas fa-external-link-alt mr-2"></i>Live Demo</a>`
     : "";
 
   const repoLinkButton = project.repoLink
-    ? `<a href="${project.repoLink}" target="_blank" class="text-gray-300 border border-gray-600 hover:bg-gray-700 transition-colors duration-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center"><i class="fab fa-github mr-2"></i>Source Code</a>`
+    ? `<a href="${project.repoLink}" target="_blank" class="text-gray-300 border border-gray-600 hover:bg-gray-700 transition-colors duration-300 font-medium rounded-xl text-sm px-5 py-2.5 text-center inline-flex items-center justify-center"><i class="fab fa-github mr-2"></i>Source Code</a>`
     : "";
 
   const storeLinksButtons = project.storeLinks
     ? `
-      <span aria-disabled="true" title="Coming soon" class="cursor-not-allowed opacity-50 text-white bg-green-600 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center">
+      <span aria-disabled="true" title="Coming soon" class="cursor-not-allowed opacity-50 text-white bg-green-600 font-medium rounded-xl text-sm px-5 py-2.5 text-center inline-flex items-center justify-center">
         <i class="fab fa-google-play mr-2"></i>Google Play
       </span>
-      <a href="${project.storeLinks.appStore}" target="_blank" title="Coming soon" class="text-white bg-slate-600 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center">
+      <a href="${project.storeLinks.appStore}" target="_blank" title="Coming soon" class="text-white bg-slate-600 font-medium rounded-xl text-sm px-5 py-2.5 text-center inline-flex items-center justify-center">
         <i class="fab fa-app-store-ios mr-2"></i>App Store
       </a>
-      <a href="${project.storeLinks.appGallery}" target="_blank" class="text-white bg-red-600 hover:bg-red-700 transition-colors duration-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center gap-2">
+      <a href="${project.storeLinks.appGallery}" target="_blank" class="text-white bg-red-600 hover:bg-red-700 transition-colors duration-300 font-medium rounded-xl text-sm px-5 py-2.5 text-center inline-flex items-center justify-center gap-2">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5zm4 2A1.5 1.5 0 1 0 7 10.5a1.5 1.5 0 0 0 0-3m10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M7 13.5A1.5 1.5 0 1 0 7 16.5a1.5 1.5 0 0 0 0-3m10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/>
         </svg>
@@ -400,7 +353,7 @@ function openModal(project) {
         ? iconName
         : `https://skillicons.dev/icons?i=${iconName}`;
       return `
-            <div class="flex items-center gap-2 bg-gray-700 text-blue-300 px-3 py-2 rounded-full">
+            <div class="flex items-center gap-2 bg-white/5 border border-[var(--line)] text-orange-300 px-3 py-2 rounded-full">
                 <img src="${iconSrc}" alt="${tech}" class="w-5 h-5">
                 <span class="text-xs font-semibold">${tech}</span>
             </div>
@@ -410,7 +363,7 @@ function openModal(project) {
 
   modalContent.innerHTML = `
         <!-- Close Button -->
-        <button class="absolute top-4 right-4 z-50 text-gray-400 hover:text-white transition-colors duration-300 bg-gray-800 hover:bg-gray-700 rounded-full p-2 w-10 h-10 flex items-center justify-center" onclick="closeModal()">
+        <button class="absolute top-4 right-4 z-50 text-gray-400 hover:text-white transition-colors duration-300 bg-black/70 hover:bg-brand rounded-full p-2 w-10 h-10 flex items-center justify-center" onclick="closeModal()">
             <i class="fas fa-times text-xl"></i>
         </button>
         
@@ -427,7 +380,7 @@ function openModal(project) {
                 ${techIconsHtml}
             </div>
             
-            <p class="text-gray-300 leading-relaxed mb-6 text-base">${project.description}</p>
+            <p class="text-white/70 leading-relaxed mb-6 text-base">${project.description}</p>
             
             <div class="flex items-center gap-4 flex-wrap">
                 ${liveLinkButton}
@@ -557,7 +510,7 @@ function initializeSectionAnimations() {
     },
   });
 
-  gsap.from("#experience .mb-12", {
+  gsap.from("#experience article", {
     opacity: 0,
     x: -40,
     stagger: 0.18,
@@ -571,7 +524,7 @@ function initializeSectionAnimations() {
     },
   });
 
-  gsap.from("#contact .group", {
+  gsap.from("#contact .btn-outline", {
     opacity: 0,
     y: 24,
     stagger: 0.12,
@@ -589,7 +542,6 @@ function initializeSectionAnimations() {
 }
 
 // 5. EVENT LISTENERS
-modalCloseBtn.addEventListener("click", closeModal);
 modal.addEventListener("click", (e) => {
   if (e.target === modal) {
     closeModal();
